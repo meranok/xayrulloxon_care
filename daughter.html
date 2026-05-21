@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Xayrulloxon Care | Ra'no sahifasi</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .daughter-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 32px;
+            padding: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .alert-card {
+            background: linear-gradient(135deg, #fff5f5, white);
+            border-left: 4px solid var(--danger);
+            margin-bottom: 16px;
+            padding: 16px;
+            border-radius: 20px;
+        }
+        
+        .reminder-card {
+            background: linear-gradient(135deg, #fff8e7, white);
+            border-left: 4px solid var(--warning);
+            margin-bottom: 16px;
+        }
+        
+        .stats-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            flex: 1;
+            background: white;
+            border-radius: 24px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--feruza);
+        }
+        
+        .emergency-contact {
+            background: linear-gradient(135deg, var(--danger), #c0392b);
+            color: white;
+            border-radius: 60px;
+            padding: 16px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .reminder-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .reminder-buttons button {
+            flex: 1;
+            min-width: 100px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-good { background: var(--success); }
+        .status-warning { background: var(--warning); }
+        .status-danger { background: var(--danger); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="daughter-header">
+            <div style="font-size: 3rem; margin-bottom: 8px;">👧🏻</div>
+            <div style="font-size: 1.6rem; font-weight: 700;">Ra'no</div>
+            <div style="font-size: 0.8rem; opacity: 0.9;">Otangizning sog'lig'i uchun qilayotgan mehnatingiz muborak</div>
+        </div>
+        
+        <div class="stats-row">
+            <div class="stat-box">
+                <div class="stat-number" id="lastSugarDaughter">—</div>
+                <div style="font-size: 0.7rem; color: var(--gray);">Otamning oxirgi shakari</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="checklistDaughter">0%</div>
+                <div style="font-size: 0.7rem; color: var(--gray);">Bugungi vazifalar</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="streakDaughter">0</div>
+                <div style="font-size: 0.7rem; color: var(--gray);">Ketma-ket kun</div>
+            </div>
+        </div>
+        
+        <div class="card" id="alertContainer">
+            <div class="section-title">⚠️ Ogohlantirishlar</div>
+            <div id="alertsList">Hozircha ogohlantirishlar yo'q</div>
+        </div>
+        
+        <div class="card reminder-card">
+            <div class="section-title">⏰ Eslatma yuborish</div>
+            <div class="reminder-buttons">
+                <button class="btn btn-outline" data-reminder="💊 Dori iching, otajon!">💊 Dori</button>
+                <button class="btn btn-outline" data-reminder="📊 Qon shakaringizni o'lchab ko'ring">📊 Shakar</button>
+                <button class="btn btn-outline" data-reminder="🚶 15 daqiqa sayr qiling">🚶 Yurish</button>
+                <button class="btn btn-outline" data-reminder="🌙 Kechki ovqatni 20:00 dan oldin yeng">🌙 Kechki ovqat</button>
+            </div>
+            <div style="margin-top: 16px;">
+                <input type="text" id="customMessage" placeholder="O'zingiz xabar yozing..." style="width: 100%; padding: 14px; border-radius: 60px; border: 2px solid #e0e4e8; margin-bottom: 12px;">
+                <button class="btn btn-primary" id="sendCustomMsg">✉️ Xabarni yuborish</button>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="section-title">📋 Otamning bugungi holati</div>
+            <div id="dadStatus"></div>
+        </div>
+        
+        <div class="card">
+            <div class="section-title">📊 So'nggi o'lchovlar</div>
+            <div id="recentReadings"></div>
+        </div>
+        
+        <div class="emergency-contact">
+            <div style="font-weight: 700;">🚨 Favqulodda holat</div>
+            <div style="font-size: 0.8rem; margin-top: 4px;">Agar otangizning shakari juda yuqori yoki past bo'lsa, darhol chora ko'ring</div>
+        </div>
+    </div>
+    
+    <script>
+        function loadDaughterData() {
+            const sugarReadings = JSON.parse(localStorage.getItem('xayrulloxon_sugar') || '[]');
+            const checklist = JSON.parse(localStorage.getItem('xayrulloxon_checklist') || '{}');
+            const streak = localStorage.getItem('xayrulloxon_streak') || '0';
+            
+            const last = sugarReadings.length > 0 ? sugarReadings[sugarReadings.length-1].value : null;
+            
+            let completedCount = 0;
+            if (checklist.medicine) completedCount++;
+            if (checklist.walked) completedCount++;
+            if (checklist.water) completedCount++;
+            if (checklist.feet) completedCount++;
+            if (checklist.noSweets) completedCount++;
+            if (checklist.earlyDinner) completedCount++;
+            const percent = Math.round((completedCount / 6) * 100);
+            
+            document.getElementById('lastSugarDaughter').innerHTML = last ? last + ' <span style="font-size: 0.8rem;">mmol/L</span>' : '—';
+            document.getElementById('checklistDaughter').innerText = percent + '%';
+            document.getElementById('streakDaughter').innerText = streak;
+            
+            // Color coding for last sugar
+            const lastSugarElem = document.getElementById('lastSugarDaughter');
+            if (last !== null) {
+                if (last > 10) {
+                    lastSugarElem.style.color = 'var(--danger)';
+                } else if (last > 7) {
+                    lastSugarElem.style.color = 'var(--warning)';
+                } else {
+                    lastSugarElem.style.color = 'var(--success)';
+                }
+            }
+            
+            // Dad's status
+            const statusDiv = document.getElementById('dadStatus');
+            const statusItems = [
+                { label: '💊 Dori', done: checklist.medicine },
+                { label: '🚶 Yurish', done: checklist.walked },
+                { label: '💧 Suv (6 stakan)', done: checklist.water },
+                { label: '👣 Oyoq tekshiruvi', done: checklist.feet },
+                { label: '🍬 Shirinlik yemaslik', done: checklist.noSweets },
+                { label: '🌙 Erta kechki ovqat', done: checklist.earlyDinner }
+            ];
+            
+            let statusHtml = '';
+            for (let i = 0; i < statusItems.length; i++) {
+                const item = statusItems[i];
+                statusHtml += '<div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.05);">';
+                statusHtml += '<span>' + item.label + '</span>';
+                statusHtml += '<span style="color: ' + (item.done ? 'var(--success)' : 'var(--danger)') + ';">' + (item.done ? '✅ Bajarilgan' : '⏳ Bajarilmagan') + '</span>';
+                statusHtml += '</div>';
+            }
+            statusDiv.innerHTML = statusHtml;
+            
+            // Recent readings
+            const recentDiv = document.getElementById('recentReadings');
+            const last5 = sugarReadings.slice(-5).reverse();
+            if (last5.length === 0) {
+                recentDiv.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--gray);">📝 Hali o\'lchov yo\'q</div>';
+            } else {
+                let recentHtml = '';
+                for (let i = 0; i < last5.length; i++) {
+                    const r = last5[i];
+                    const date = new Date(r.date);
+                    let colorClass = '';
+                    if (r.value > 10) colorClass = 'var(--danger)';
+                    else if (r.value > 7) colorClass = 'var(--warning)';
+                    else colorClass = 'var(--success)';
+                    
+                    recentHtml += '<div style="display: flex; justify-content: space-between; padding: 12px; background: var(--gray-light); border-radius: 20px; margin-bottom: 8px;">';
+                    recentHtml += '<div><span style="font-weight: 800; color: ' + colorClass + ';">' + r.value + ' mmol/L</span></div>';
+                    recentHtml += '<div style="font-size: 0.7rem; color: var(--gray);">' + date.toLocaleDateString('uz-UZ') + ' ' + date.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' }) + '</div>';
+                    recentHtml += '</div>';
+                }
+                recentDiv.innerHTML = recentHtml;
+            }
+            
+            // Load alerts
+            const alerts = JSON.parse(localStorage.getItem('xayrulloxon_alerts') || '[]');
+            const alertsDiv = document.getElementById('alertsList');
+            if (alerts.length === 0) {
+                alertsDiv.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--gray);">✅ Hozircha ogohlantirishlar yo\'q</div>';
+            } else {
+                let alertsHtml = '';
+                const recentAlerts = alerts.slice(-5).reverse();
+                for (let i = 0; i < recentAlerts.length; i++) {
+                    const alert = recentAlerts[i];
+                    alertsHtml += '<div class="alert-card" style="margin-bottom: 8px;">';
+                    alertsHtml += '<div style="font-weight: 700;">' + (alert.type === 'high_sugar' ? '⚠️ Yuqori shakar' : '⚠️ Past shakar') + '</div>';
+                    alertsHtml += '<div>Qiymat: ' + alert.value + ' mmol/L</div>';
+                    alertsHtml += '<div style="font-size: 0.7rem; color: var(--gray);">' + new Date(alert.date).toLocaleString() + '</div>';
+                    alertsHtml += '</div>';
+                }
+                alertsDiv.innerHTML = alertsHtml;
+            }
+        }
+        
+        function sendReminderToDad(message) {
+            // Store reminder in localStorage
+            const reminders = JSON.parse(localStorage.getItem('xayrulloxon_reminders') || '[]');
+            reminders.push({
+                message: message,
+                date: new Date().toISOString(),
+                from: "Ra'no"
+            });
+            localStorage.setItem('xayrulloxon_reminders', JSON.stringify(reminders.slice(-20)));
+            
+            // Show confirmation
+            alert("✅ Eslatma yuborildi: \"" + message + "\"\n\nOtangiz iPhone'ida keyingi safar ilovani ochganda ko'radi.");
+            
+            // In production with SMS API:
+            const dadPhone = localStorage.getItem('dad_phone');
+            if (dadPhone && dadPhone !== "null") {
+                console.log("📱 SMS to " + dadPhone + ": " + message);
+            }
+        }
+        
+        // Reminder buttons
+        const reminderBtns = document.querySelectorAll('[data-reminder]');
+        for (let i = 0; i < reminderBtns.length; i++) {
+            reminderBtns[i].onclick = function() {
+                sendReminderToDad(this.dataset.reminder);
+            };
+        }
+        
+        document.getElementById('sendCustomMsg').onclick = function() {
+            const msg = document.getElementById('customMessage').value.trim();
+            if (msg) {
+                sendReminderToDad("💬 Ra'no: " + msg);
+                document.getElementById('customMessage').value = '';
+            } else {
+                alert("Iltimos, xabar yozing");
+            }
+        };
+        
+        loadDaughterData();
+        setInterval(loadDaughterData, 10000);
+        
+        // Navigation
+        function setupNavigation() {
+            const navBar = document.createElement('div');
+            navBar.className = 'nav-bar';
+            navBar.innerHTML = `
+                <button class="nav-item" data-page="dashboard">
+                    <span class="nav-icon">🏠</span>
+                    <span>Bosh</span>
+                </button>
+                <button class="nav-item" data-page="recipes">
+                    <span class="nav-icon">🍽️</span>
+                    <span>Taomlar</span>
+                </button>
+                <button class="nav-item" data-page="report">
+                    <span class="nav-icon">📊</span>
+                    <span>Hisobot</span>
+                </button>
+                <button class="nav-item" data-page="ai">
+                    <span class="nav-icon">🤖</span>
+                    <span>AI</span>
+                </button>
+                <button class="nav-item active" data-page="daughter">
+                    <span class="nav-icon">👧🏻</span>
+                    <span>Ra'no</span>
+                </button>
+            `;
+            document.body.appendChild(navBar);
+            
+            const navButtons = document.querySelectorAll('.nav-item');
+            for (let i = 0; i < navButtons.length; i++) {
+                navButtons[i].onclick = function() {
+                    const page = this.dataset.page;
+                    if (page === 'dashboard') window.location.href = 'dashboard.html';
+                    else if (page === 'recipes') window.location.href = 'recipes.html';
+                    else if (page === 'report') window.location.href = 'report.html';
+                    else if (page === 'ai') window.location.href = 'ai-assistant.html';
+                };
+            }
+        }
+        
+        setupNavigation();
+    </script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Xayrulloxon Care | Boshqaruv paneli</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .header-stats {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            flex: 1;
+            background: rgba(255,255,255,0.95);
+            border-radius: 24px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid rgba(32,178,170,0.15);
+        }
+        
+        .stat-card .stat-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--feruza);
+        }
+        
+        .stat-card .stat-label {
+            font-size: 0.7rem;
+            color: var(--gray);
+            margin-top: 4px;
+        }
+        
+        .quick-log {
+            background: linear-gradient(135deg, var(--feruza-soft), white);
+            border-radius: 28px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .quick-log-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+        
+        .medication-timer {
+            background: linear-gradient(135deg, #FFF8E7, white);
+            border-radius: 24px;
+            padding: 16px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--warning);
+        }
+        
+        .insight-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        
+        .action-buttons .btn {
+            flex: 1;
+            margin: 0;
+            padding: 12px;
+        }
+        
+        @keyframes gentlePulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .urgent {
+            animation: gentlePulse 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="glass-card" style="padding: 20px; margin-bottom: 20px;">
+            <div class="greeting">🇺🇿 ASSALOMU ALAYKUM</div>
+            <div class="name" id="dadName">Xayrulloxon</div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                <span class="daughter-badge">👧🏻 Qizim Ra'no nazoratida</span>
+                <span id="currentTime" style="font-size: 0.8rem; color: var(--gray);"></span>
+            </div>
+        </div>
+        
+        <!-- Quick Stats -->
+        <div class="header-stats">
+            <div class="stat-card">
+                <div class="stat-value" id="avgSugar">—</div>
+                <div class="stat-label">7 kunlik o'rtacha</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="checklistProgress">0%</div>
+                <div class="stat-label">Bugungi vazifalar</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="streakDays">0</div>
+                <div class="stat-label">Ketma-ket kun</div>
+            </div>
+        </div>
+        
+        <!-- Quick Log Sugar -->
+        <div class="quick-log">
+            <div>
+                <div style="font-size: 0.8rem; color: var(--gray);">Oxirgi o'lchov</div>
+                <div class="quick-log-value" id="quickLastSugar">—</div>
+            </div>
+            <button class="btn btn-primary" id="quickLogBtn" style="width: auto; padding: 12px 24px;">📝 Tez yozish</button>
+        </div>
+        
+        <!-- Medication Reminder -->
+        <div class="medication-timer" id="medicationCard">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="font-weight: 700;">💊 Dori vaqti</div>
+                    <div style="font-size: 0.8rem; color: var(--gray);" id="medicationStatus">Bugun hali qabul qilinmagan</div>
+                </div>
+                <button class="btn btn-outline" id="takeMedicineBtn" style="padding: 8px 16px; width: auto; margin: 0;">✅ Qabul qildim</button>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="medicationProgress" style="width: 0%;"></div>
+            </div>
+        </div>
+        
+        <!-- AI Insight of the Day -->
+        <div class="insight-card">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                <span style="font-size: 2rem;">🧠</span>
+                <div>
+                    <div style="font-weight: 700; font-size: 0.9rem;">AI maslahati</div>
+                    <div style="font-size: 0.7rem; opacity: 0.8;">Sizning ma'lumotlaringiz asosida</div>
+                </div>
+            </div>
+            <div id="aiInsight">Yaxshi kun! Sog'lig'ingizni kuzatib boring.</div>
+            <div class="action-buttons">
+                <button class="btn btn-outline" id="askAiBtn" style="background: rgba(255,255,255,0.2); color: white; border-color: rgba(255,255,255,0.3);">💬 AI bilan suhbat</button>
+            </div>
+        </div>
+        
+        <!-- Main Sugar Card -->
+        <div class="glass-card" style="text-align: center;">
+            <div style="font-size: 0.8rem; color: var(--gray); letter-spacing: 1px;">OXIRGI QON SHAKAR</div>
+            <div class="sugar-value" id="lastSugarValue">—</div>
+            <div id="sugarStatus"></div>
+            <div class="action-buttons" style="margin-top: 16px;">
+                <button class="btn btn-primary" id="showLogBtn" style="flex: 2;">📝 Yangi o'lchov</button>
+                <button class="btn btn-outline" id="viewHistoryBtn" style="flex: 1;">📊 Tarix</button>
+            </div>
+        </div>
+        
+        <!-- Today's Checklist -->
+        <div class="card">
+            <div class="section-title">✅ Bugungi vazifalar</div>
+            <div id="checklistContainer"></div>
+            <div class="progress-bar" style="margin-top: 16px;">
+                <div class="progress-fill" id="checklistProgressFill" style="width: 0%;"></div>
+            </div>
+        </div>
+        
+        <!-- Healthy Recipes Preview -->
+        <div class="card">
+            <div class="section-title">🍽️ Bugungi foydali taom</div>
+            <div id="recipeOfDay"></div>
+            <button class="btn btn-outline" id="viewAllRecipesBtn" style="margin-top: 12px;">📖 Barcha taomlarni ko'rish</button>
+        </div>
+        
+        <!-- Weekly Chart -->
+        <div class="card">
+            <div class="section-title">📈 7 kunlik shakar grafigi</div>
+            <div class="chart-container">
+                <canvas id="sugarChart" style="width:100%; max-height: 250px;"></canvas>
+            </div>
+        </div>
+        
+        <!-- Encouragement Message -->
+        <div class="card" style="background: linear-gradient(135deg, var(--feruza-soft), white); text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: 8px;">🌟</div>
+            <div style="font-weight: 600; margin-bottom: 4px;">Siz kuchlisiz, otajon!</div>
+            <div style="font-size: 0.8rem; color: var(--gray);">Har bir yaxshi tanlov sog'lig'ingizga qo'shilgan hissa</div>
+        </div>
+    </div>
+    
+    <!-- Sugar Log Modal -->
+    <div id="sugarModal" class="modal">
+        <div class="modal-content">
+            <h3>📊 Qon shakarini yozing</h3>
+            <input type="number" id="sugarInput" step="0.1" placeholder="mmol/L (masalan: 6.5)" autocomplete="off">
+            <select id="mealTime">
+                <option value="before">🍽️ Ovqatdan oldin</option>
+                <option value="after">🍽️ Ovqatdan keyin</option>
+                <option value="fasting">🌅 Tong och qoringa</option>
+                <option value="night">🌙 Kechasi</option>
+            </select>
+            <textarea id="sugarNotes" placeholder="Qo'shimcha eslatma (ixtiyoriy)" rows="2" style="width:100%; padding:12px; border-radius:20px; border:2px solid #e0e4e8; margin:10px 0; font-family: inherit;"></textarea>
+            <button class="btn btn-primary" id="saveSugarBtn">✅ Saqlash</button>
+            <button class="btn btn-outline" id="closeModalBtn">Yopish</button>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+    <script>
+        // Display current time
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('currentTime').innerText = now.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+        }
+        updateTime();
+        setInterval(updateTime, 60000);
+        
+        // Navigation
+        function setupNavigation() {
+            const navBar = document.createElement('div');
+            navBar.className = 'nav-bar';
+            navBar.innerHTML = `
+                <button class="nav-item active" data-page="dashboard">
+                    <span class="nav-icon">🏠</span>
+                    <span>Bosh</span>
+                </button>
+                <button class="nav-item" data-page="recipes">
+                    <span class="nav-icon">🍽️</span>
+                    <span>Taomlar</span>
+                </button>
+                <button class="nav-item" data-page="report">
+                    <span class="nav-icon">📊</span>
+                    <span>Hisobot</span>
+                </button>
+                <button class="nav-item" data-page="ai">
+                    <span class="nav-icon">🤖</span>
+                    <span>AI</span>
+                </button>
+                <button class="nav-item" data-page="daughter">
+                    <span class="nav-icon">👧🏻</span>
+                    <span>Ra'no</span>
+                </button>
+            `;
+            document.body.appendChild(navBar);
+            
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const page = btn.dataset.page;
+                    if (page === 'recipes') window.location.href = 'recipes.html';
+                    else if (page === 'report') window.location.href = 'report.html';
+                    else if (page === 'ai') window.location.href = 'ai-assistant.html';
+                    else if (page === 'daughter') window.location.href = 'daughter.html';
+                });
+            });
+        }
+        
+        setupNavigation();
+        
+        // Quick log button
+        document.getElementById('quickLogBtn').onclick = () => {
+            document.getElementById('sugarModal').style.display = 'flex';
+        };
+        
+        document.getElementById('showLogBtn').onclick = () => {
+            document.getElementById('sugarModal').style.display = 'flex';
+        };
+        
+        document.getElementById('closeModalBtn').onclick = () => {
+            document.getElementById('sugarModal').style.display = 'none';
+        };
+        
+        document.getElementById('askAiBtn').onclick = () => {
+            window.location.href = 'ai-assistant.html';
+        };
+        
+        document.getElementById('viewAllRecipesBtn').onclick = () => {
+            window.location.href = 'recipes.html';
+        };
+        
+        document.getElementById('viewHistoryBtn').onclick = () => {
+            window.location.href = 'report.html';
+        };
+        
+        // Recipe of the day
+        const recipesOfDay = [
+            { name: "🥣 Grechka + tovuq ko'kragi", desc: "Past glisemik indeks, tolaga boy" },
+            { name: "🥗 Sabzavotli salat", desc: "Limon sharbati bilan, tuz kam" },
+            { name: "🐟 Bug'langan baliq", desc: "Omega-3 yurak uchun foydali" }
+        ];
+        const randomRecipe = recipesOfDay[Math.floor(Math.random() * recipesOfDay.length)];
+        document.getElementById('recipeOfDay').innerHTML = `
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span style="font-size: 2rem;">${randomRecipe.name.charAt(0)}</span>
+                <div>
+                    <div style="font-weight: 700;">${randomRecipe.name}</div>
+                    <div style="font-size: 0.8rem; color: var(--gray);">${randomRecipe.desc}</div>
+                </div>
+            </div>
+        `;
+    </script>
+</body>
+</html>

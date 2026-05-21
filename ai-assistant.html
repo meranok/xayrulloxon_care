@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Xayrulloxon Care | AI yordamchi</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .ai-header {
+            background: linear-gradient(135deg, var(--feruza), var(--feruza-dark));
+            color: white;
+            border-radius: 32px;
+            padding: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .chat-container {
+            background: var(--gray-light);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            height: 450px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+        }
+        
+        .chat-message {
+            margin-bottom: 16px;
+            display: flex;
+        }
+        
+        .chat-message.user {
+            justify-content: flex-end;
+        }
+        
+        .chat-message.bot {
+            justify-content: flex-start;
+        }
+        
+        .chat-bubble {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .chat-message.user .chat-bubble {
+            background: linear-gradient(135deg, var(--feruza), var(--feruza-dark));
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+        
+        .chat-message.bot .chat-bubble {
+            background: var(--white);
+            color: var(--dark);
+            border-bottom-left-radius: 6px;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .chat-input-container {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .chat-input-container input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #e0e4e8;
+            border-radius: 60px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+        }
+        
+        .chat-input-container input:focus {
+            outline: none;
+            border-color: var(--feruza);
+        }
+        
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 20px;
+            width: fit-content;
+        }
+        
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: var(--gray);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-8px); opacity: 1; }
+        }
+        
+        .quick-questions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        
+        .quick-q {
+            background: var(--feruza-soft);
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .quick-q:hover {
+            background: var(--feruza);
+            color: white;
+        }
+        
+        .health-summary {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-radius: 24px;
+            padding: 16px;
+            margin-bottom: 16px;
+            font-size: 0.85rem;
+        }
+        
+        .health-summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .clear-chat {
+            text-align: right;
+            margin-bottom: 8px;
+        }
+        
+        .clear-chat button {
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="ai-header">
+            <div style="font-size: 3rem; margin-bottom: 8px;">🤖💚</div>
+            <div style="font-size: 1.4rem; font-weight: 700;">Sog'liq AI yordamchisi</div>
+            <div style="font-size: 0.8rem; opacity: 0.9;">Sizning shaxsiy sog'liq maslahatchingiz</div>
+        </div>
+        
+        <!-- Health Summary Card -->
+        <div class="health-summary" id="healthSummary">
+            <div style="font-weight: 700; margin-bottom: 8px;">📊 Sog'lig'ingiz holati</div>
+            <div id="summaryContent">Ma'lumotlar yuklanmoqda...</div>
+        </div>
+        
+        <!-- Chat Container -->
+        <div class="card" style="padding: 0; overflow: hidden;">
+            <div class="clear-chat" style="padding: 8px 16px 0 0;">
+                <button id="clearChatBtn">🗑️ Suhbatni tozalash</button>
+            </div>
+            <div class="chat-container" id="chatContainer">
+                <div class="chat-message bot">
+                    <div class="chat-bubble">
+                        👋 Assalomu alaykum, Xayrulloxon!<br><br>
+                        Men sizning shaxsiy AI yordamchingizman. Sog'lig'ingiz haqida savollaringizga javob beraman.<br><br>
+                        💬 Masalan:<br>
+                        • "Qon shakarim qanday?"<br>
+                        • "Nima yeyishim mumkin?"<br>
+                        • "Qanday qilib shakarimni pasaytiraman?"
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input-container" style="padding: 16px; border-top: 1px solid rgba(0,0,0,0.05);">
+                <input type="text" id="chatInput" placeholder="Savolingizni yozing..." autocomplete="off">
+                <button class="btn btn-primary" id="sendChatBtn" style="width: auto; padding: 12px 20px; margin: 0;">📤 Yuborish</button>
+            </div>
+        </div>
+        
+        <!-- Quick Questions -->
+        <div class="card">
+            <div class="section-title">❓ Tez savollar</div>
+            <div class="quick-questions">
+                <div class="quick-q" data-question="Qon shakarim qanday?">📊 Qon shakarim qanday?</div>
+                <div class="quick-q" data-question="Nima yeyishim mumkin?">🍽️ Nima yeyishim mumkin?</div>
+                <div class="quick-q" data-question="Qanday qilib shakarimni pasaytiraman?">📉 Qanday qilib shakarimni pasaytiraman?</div>
+                <div class="quick-q" data-question="Bugun nima qilishim kerak?">✅ Bugun nima qilishim kerak?</div>
+                <div class="quick-q" data-question="Qanday taomlar zararli?">🚫 Qanday taomlar zararli?</div>
+                <div class="quick-q" data-question="Qachon shifokorga borishim kerak?">🏥 Qachon shifokorga borishim kerak?</div>
+                <div class="quick-q" data-question="Qanday mevalar yeyish mumkin?">🍎 Qanday mevalar yeyish mumkin?</div>
+                <div class="quick-q" data-question="Qancha suv ichish kerak?">💧 Qancha suv ichish kerak?</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentHealthData = {
+            lastSugar: null,
+            avgSugar: null,
+            checklistCompleted: 0,
+            totalChecklist: 6,
+            medicineTaken: false,
+            walked: false,
+            water: false,
+            feet: false,
+            noSweets: false,
+            earlyDinner: false
+        };
+        
+        function loadHealthData() {
+            const sugarReadings = JSON.parse(localStorage.getItem('xayrulloxon_sugar') || '[]');
+            const checklist = JSON.parse(localStorage.getItem('xayrulloxon_checklist') || '{}');
+            
+            currentHealthData.lastSugar = sugarReadings.length > 0 ? sugarReadings[sugarReadings.length-1].value : null;
+            
+            const last7 = sugarReadings.slice(-7);
+            if (last7.length > 0) {
+                let sum = 0;
+                for (let i = 0; i < last7.length; i++) {
+                    sum = sum + last7[i].value;
+                }
+                currentHealthData.avgSugar = (sum / last7.length).toFixed(1);
+            } else {
+                currentHealthData.avgSugar = null;
+            }
+            
+            let completedCount = 0;
+            if (checklist.medicine) completedCount++;
+            if (checklist.walked) completedCount++;
+            if (checklist.water) completedCount++;
+            if (checklist.feet) completedCount++;
+            if (checklist.noSweets) completedCount++;
+            if (checklist.earlyDinner) completedCount++;
+            currentHealthData.checklistCompleted = completedCount;
+            
+            currentHealthData.medicineTaken = checklist.medicine || false;
+            currentHealthData.walked = checklist.walked || false;
+            currentHealthData.water = checklist.water || false;
+            currentHealthData.feet = checklist.feet || false;
+            currentHealthData.noSweets = checklist.noSweets || false;
+            currentHealthData.earlyDinner = checklist.earlyDinner || false;
+            
+            const summaryDiv = document.getElementById('summaryContent');
+            let statusText = '';
+            let statusColor = '';
+            
+            if (currentHealthData.lastSugar) {
+                if (currentHealthData.lastSugar > 10) {
+                    statusText = '⚠️ Qon shakaringiz yuqori. Ehtiyot bo\'ling!';
+                    statusColor = 'var(--danger)';
+                } else if (currentHealthData.lastSugar > 7) {
+                    statusText = '⚠️ Qon shakaringiz me\'yordan yuqori.';
+                    statusColor = 'var(--warning)';
+                } else if (currentHealthData.lastSugar < 4) {
+                    statusText = '⚠️ Qon shakaringiz past! Shirin narsa bering!';
+                    statusColor = 'var(--danger)';
+                } else {
+                    statusText = '✅ Qon shakaringiz normal oralig\'da.';
+                    statusColor = 'var(--success)';
+                }
+            } else {
+                statusText = '📝 Hali qon shakar o\'lchovi kiritilmagan.';
+                statusColor = 'var(--gray)';
+            }
+            
+            summaryDiv.innerHTML = `
+                <div class="health-summary-row">
+                    <span>🩸 Oxirgi qon shakar:</span>
+                    <span style="font-weight: 700; color: ${statusColor};">${currentHealthData.lastSugar ? currentHealthData.lastSugar + ' mmol/L' : '—'}</span>
+                </div>
+                <div class="health-summary-row">
+                    <span>📊 7 kunlik o'rtacha:</span>
+                    <span>${currentHealthData.avgSugar ? currentHealthData.avgSugar + ' mmol/L' : '—'}</span>
+                </div>
+                <div class="health-summary-row">
+                    <span>✅ Bugungi vazifalar:</span>
+                    <span>${currentHealthData.checklistCompleted}/${currentHealthData.totalChecklist} bajarildi</span>
+                </div>
+                <div class="health-summary-row">
+                    <span>💊 Dori:</span>
+                    <span>${currentHealthData.medicineTaken ? '✅ Qabul qilingan' : '⏳ Qabul qilinmagan'}</span>
+                </div>
+                <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.05); color: ${statusColor};">
+                    ${statusText}
+                </div>
+            `;
+        }
+        
+        function addMessage(message, isUser = false) {
+            const container = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message ' + (isUser ? 'user' : 'bot');
+            const formattedMessage = message.replace(/\n/g, '<br>');
+            messageDiv.innerHTML = '<div class="chat-bubble">' + formattedMessage + '</div>';
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function showTyping() {
+            const container = document.getElementById('chatContainer');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'chat-message bot';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = '<div class="typing-indicator"><span></span><span></span><span></span></div>';
+            container.appendChild(typingDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function hideTyping() {
+            const typing = document.getElementById('typingIndicator');
+            if (typing) typing.remove();
+        }
+        
+        function getAIResponse(question) {
+            const q = question.toLowerCase();
+            const lastSugar = currentHealthData.lastSugar;
+            const avgSugar = currentHealthData.avgSugar;
+            
+            // Sugar status questions
+            if (q.includes('qon shakar') || q.includes('shakarim qanday') || q.includes('qanday holatda')) {
+                if (lastSugar === null) {
+                    return "📝 Hozircha qon shakar ma'lumoti kiritilmagan. Iltimos, birinchi o'lchovni qo'shing. Buning uchun asosiy sahifadagi 'Yangi o'lchov' tugmasini bosing.";
+                }
+                if (lastSugar > 10) {
+                    return "⚠️ Xayrulloxon, hozirgi qon shakaringiz " + lastSugar + " mmol/L. Bu juda yuqori! Iltimos:\n\n• Darhol shifokoringizga qo'ng'iroq qiling\n• Ko'p suv iching\n• Shirin va uglevodli taomlardan saqlaning\n• 30 daqiqadan keyin qayta o'lchang\n\nRa'no ham ogohlantiriladi.";
+                }
+                if (lastSugar > 7) {
+                    return "⚠️ Qon shakaringiz " + lastSugar + " mmol/L. Me'yordan yuqori. Maslahatlar:\n\n• Bugun shirinlik yemang\n• 15-20 daqiqa sayr qiling\n• Kechki ovqatni ertaroq (soat 19:00 dan oldin) yeng\n• Ertaga ertalab qayta o'lchang";
+                }
+                if (lastSugar < 4) {
+                    return "⚠️ DIQQAT! Qon shakaringiz " + lastSugar + " mmol/L - bu juda past!\n\n• DARHOL shirin choy yoki bir bo'lak shakar bering\n• Agar choy ichsangiz, 15 daqiqadan keyin qayta o'lchang\n• Agar yaxshilanmasa, darhol yordam chaqiring!\n\nSizga yaqinlaringiz yordam bering.";
+                }
+                return "✅ Ajoyib! Qon shakaringiz " + lastSugar + " mmol/L - bu normal oralig'da (4-7 mmol/L). Davom eting! Sog'lig'ingiz yaxshi yo'nalishda.";
+            }
+            
+            // Food questions
+            if (q.includes('nima yey') || q.includes('taom') || q.includes('ovqat') || q.includes('yeyishim mumkin')) {
+                return "🍽️ Siz uchun tavsiya etiladigan taomlar:\n\n✅ Grechka + tovuq ko'kragi\n✅ Sabzavotli salat (limon bilan)\n✅ Bug'langan baliq\n✅ Tuxumli omlet\n✅ Sabzavotli sho'rva\n✅ Qaynatilgan mol go'shti\n\n🚫 Taqiqlanadi:\nShakar, asal, oq non, guruch, shirin mevalar, gazlangan ichimliklar.\n\n'Taomlar' sahifasida batafsil ma'lumot bor.";
+            }
+            
+            // How to lower sugar
+            if (q.includes('pasaytiraman') || q.includes('tushiraman') || q.includes('kamaytiraman')) {
+                return "📉 Qon shakaringizni pasaytirish uchun maslahatlar:\n\n1. 🚶 15-20 daqiqa yurish qiling\n2. 💧 Ko'p suv iching (kuniga 6-8 stakan)\n3. 🍚 Oq guruch va non o'rniga grechka yeying\n4. 🍰 Shirinliklarni butunlay to'xtating\n5. 🥗 Har ovqatdan oldin sabzavotli salat yeying\n6. 💊 Dorilarni vaqtida iching\n\nEslatma: Agar shakar 10 mmol/L dan yuqori bo'lsa, shifokorga murojaat qiling.";
+            }
+            
+            // Daily tasks
+            if (q.includes('bugun nima qilish') || q.includes('vazifa') || q.includes('nima qilishim kerak')) {
+                const completed = currentHealthData.checklistCompleted;
+                const remaining = currentHealthData.totalChecklist - completed;
+                let medicineStatus = currentHealthData.medicineTaken ? '✅' : '⏳';
+                let walkedStatus = currentHealthData.walked ? '✅' : '⏳';
+                let waterStatus = currentHealthData.water ? '✅' : '⏳';
+                let feetStatus = currentHealthData.feet ? '✅' : '⏳';
+                let sweetsStatus = currentHealthData.noSweets ? '✅' : '⏳';
+                let dinnerStatus = currentHealthData.earlyDinner ? '✅' : '⏳';
+                
+                return "✅ Bugungi vazifalaringiz:\n\n• 💊 Dori ichish " + medicineStatus + "\n• 🚶 15 daqiqa yurish " + walkedStatus + "\n• 💧 6 stakan suv ichish " + waterStatus + "\n• 👣 Oyoqlarni tekshirish " + feetStatus + "\n• 🍬 Shirinlik yemaslik " + sweetsStatus + "\n• 🌙 Kechki ovqatni 20:00 dan oldin yeyish " + dinnerStatus + "\n\n📊 " + completed + " ta vazifa bajarilgan, " + remaining + " ta qolgan.\n\nSiz kuchlisiz, otajon! Davom eting!";
+            }
+            
+            // Forbidden foods
+            if (q.includes('zararli') || q.includes('taqiq') || q.includes('yemaslik') || q.includes('taomlar zararli')) {
+                return "🚫 QATTIQ TAQIQLANADIGAN TAOMLAR:\n\n• 🍬 Shakar, asal, murabbo, shirinliklar, halvo\n• 🥤 Gazlangan ichimliklar, kompot, sharbat\n• 🍚 Oq guruch (palov, osh) - juda kam\n• 🍞 Oq non, somsa, pirog\n• 🍰 Tort, pishiriq, shokolad\n• 🍇 Uzum, xurmo, qovun, tarvuz\n• 🍟 Qovurilgan yog'li taomlar\n\nBu taomlar qon shakarini keskin oshiradi! Ulardan butunlay saqlaning.";
+            }
+            
+            // Fruits
+            if (q.includes('mevalar') || q.includes('meva')) {
+                return "🍎 RUXSAT ETILGAN MEVALAR (oz miqdorda):\n\n✅ Olma (1 ta)\n✅ Nok (1 ta)\n✅ Olxo'ri (2-3 dona)\n✅ Gilos (10-12 dona)\n✅ Qulupnay (1 stakan)\n\n🚫 TAQIQLANADIGAN MEVALAR:\n❌ Uzum\n❌ Xurmo\n❌ Qovun\n❌ Tarvuz\n❌ Banan\n❌ Anjir\n❌ Mayiz\n\nEslatma: Mevalarni asosiy ovqatdan keyin emas, gazak sifatida iste'mol qiling.";
+            }
+            
+            // Water
+            if (q.includes('suv') || q.includes('qancha suv')) {
+                return "💧 SUV ICHISH BO'YICHA TAVSIYALAR:\n\n• Kuniga kamida 6-8 stakan suv iching\n• Ertalab och qoringa 2 stakan\n• Tushlik vaqtida 2 stakan\n• Kechqurun 2 stakan\n• Ovqatdan 30 daqiqa oldin suv iching\n• Ovqat paytida suv ichmang\n\nSuv qon shakarini muvozanatlashtirishga yordam beradi!";
+            }
+            
+            // Doctor visit
+            if (q.includes('shifokor') || q.includes('borishim kerak') || q.includes('qachon borish')) {
+                return "🏥 Shifokorga murojaat qilish kerak bo'lgan holatlar:\n\n• Qon shakar 3 kundan ortiq 10 mmol/L dan yuqori bo'lsa\n• Qon shakar 4 mmol/L dan pastga tushib, yaxshilanmasa\n• Oyoqlarda yara yoki og'riq paydo bo'lsa\n• Ko'rish qobiliyati o'zgarsa\n• Tez-tez chanqasangiz yoki siysangiz\n• Tana vazni keskin o'zgarsa\n\nEslatma: Har oyda bir marta profilaktik tekshiruvdan o'ting.";
+            }
+            
+            // Gratitude/encouragement
+            if (q.includes('rahmat') || q.includes('yaxshi') || q.includes('tushundim') || q.includes('ok')) {
+                return "🌟 Sizga yordam bera olganimdan juda xursandman! Eslab qoling: har bir kichik qadam katta natijalarga olib keladi. Ra'no siz bilan faxrlanadi. Sog' bo'ling, Xayrulloxon! 💚\n\nAgar yana savollaringiz bo'lsa, yozing.";
+            }
+            
+            // Default response
+            return "💙 Men sizning shaxsiy sog'liq yordamchingizman. Sizga quyidagilarda yordam bera olaman:\n\n• 📊 Qon shakar holatini tahlil qilish\n• 🍽️ Sog'lom taomlar tavsiya qilish\n• ✅ Kunlik vazifalarni eslatish\n• 🏥 Shifokorga borish vaqtini belgilash\n• 🍎 Mevalar haqida ma'lumot\n\nSavolingizni batafsil yozing, men sizga albatta yordam beraman.\n\nMasalan: 'Qon shakarim qanday?' yoki 'Nima yeyishim mumkin?'";
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (message === "") return;
+            
+            addMessage(message, true);
+            input.value = '';
+            
+            showTyping();
+            
+            setTimeout(function() {
+                hideTyping();
+                const response = getAIResponse(message);
+                addMessage(response);
+            }, 800);
+        }
+        
+        function clearChat() {
+            const container = document.getElementById('chatContainer');
+            container.innerHTML = '<div class="chat-message bot"><div class="chat-bubble">👋 Assalomu alaykum, Xayrulloxon!<br><br>Suhbat tozalandi. Yangi savollaringizga javob berishga tayyorman.<br><br>💬 Masalan:<br>• "Qon shakarim qanday?"<br>• "Nima yeyishim mumkin?"<br>• "Qanday qilib shakarimni pasaytiraman?"</div></div>';
+        }
+        
+        document.getElementById('sendChatBtn').onclick = sendMessage;
+        document.getElementById('chatInput').onkeypress = function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        };
+        
+        document.getElementById('clearChatBtn').onclick = clearChat;
+        
+        const quickQuestions = document.querySelectorAll('.quick-q');
+        for (let i = 0; i < quickQuestions.length; i++) {
+            quickQuestions[i].onclick = function() {
+                document.getElementById('chatInput').value = this.dataset.question;
+                sendMessage();
+            };
+        }
+        
+        loadHealthData();
+        setInterval(loadHealthData, 5000);
+        
+        // Navigation
+        function setupNavigation() {
+            const navBar = document.createElement('div');
+            navBar.className = 'nav-bar';
+            navBar.innerHTML = `
+                <button class="nav-item" data-page="dashboard">
+                    <span class="nav-icon">🏠</span>
+                    <span>Bosh</span>
+                </button>
+                <button class="nav-item" data-page="recipes">
+                    <span class="nav-icon">🍽️</span>
+                    <span>Taomlar</span>
+                </button>
+                <button class="nav-item" data-page="report">
+                    <span class="nav-icon">📊</span>
+                    <span>Hisobot</span>
+                </button>
+                <button class="nav-item active" data-page="ai">
+                    <span class="nav-icon">🤖</span>
+                    <span>AI</span>
+                </button>
+                <button class="nav-item" data-page="daughter">
+                    <span class="nav-icon">👧🏻</span>
+                    <span>Ra'no</span>
+                </button>
+            `;
+            document.body.appendChild(navBar);
+            
+            const navButtons = document.querySelectorAll('.nav-item');
+            for (let i = 0; i < navButtons.length; i++) {
+                navButtons[i].onclick = function() {
+                    const page = this.dataset.page;
+                    if (page === 'dashboard') window.location.href = 'dashboard.html';
+                    else if (page === 'recipes') window.location.href = 'recipes.html';
+                    else if (page === 'report') window.location.href = 'report.html';
+                    else if (page === 'daughter') window.location.href = 'daughter.html';
+                };
+            }
+        }
+        
+        setupNavigation();
+    </script>
+</body>
+</html>

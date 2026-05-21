@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Xayrulloxon Care | Kirish</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --feruza: #20B2AA;
+            --feruza-dark: #17817B;
+            --dark: #1a2a3a;
+            --gray: #6c7a89;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8edf5 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 48px;
+            padding: 40px 32px;
+            max-width: 450px;
+            width: 100%;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            border: 1px solid rgba(32, 178, 170, 0.2);
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+        }
+
+        .login-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            color: var(--gray);
+            margin-bottom: 32px;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #e0e4e8;
+            border-radius: 60px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--feruza);
+            box-shadow: 0 0 0 3px rgba(32, 178, 170, 0.1);
+        }
+
+        .btn {
+            border: none;
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--feruza), var(--feruza-dark));
+            color: white;
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        .verification-code {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .resend-text {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .resend-link {
+            color: var(--feruza);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .welcome-message {
+            background: linear-gradient(135deg, rgba(32,178,170,0.1), rgba(32,178,170,0.05));
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+            color: var(--dark);
+            border-left: 4px solid var(--feruza);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="login-icon">❤️</div>
+        <div class="login-title">Xayrulloxon Care</div>
+        <div class="login-subtitle">Otam qalqoni — sog'lig'ingiz biz uchun muhim</div>
+        
+        <div class="welcome-message">
+            🌟 Assalomu alaykum, aziz otajon!<br>
+            Bu ilova sizning sog'lig'ingizni kuzatish uchun yaratilgan.<br>
+            Ra'no sizni juda sevadi va doim yoningizda.
+        </div>
+        
+        <div id="step1">
+            <div class="input-group">
+                <label>📱 Telefon raqamingiz</label>
+                <input type="tel" id="phoneNumber" placeholder="+998 90 123 45 67" value="+998">
+            </div>
+            <button class="btn btn-primary" id="sendCodeBtn">📨 Tasdiqlash kodini yuborish</button>
+        </div>
+        
+        <div id="step2" class="verification-code">
+            <div class="input-group">
+                <label>🔐 Tasdiqlash kodi</label>
+                <input type="text" id="verificationCode" placeholder="6 xonali kod" maxlength="6">
+            </div>
+            <button class="btn btn-primary" id="verifyBtn">✅ Kirish</button>
+            <div class="resend-text">
+                Kod kelmadimi? <a href="#" id="resendLink" class="resend-link">Qayta yuborish</a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let generatedCode = "";
+        let userPhone = "";
+        
+        function generateCode() {
+            return Math.floor(100000 + Math.random() * 900000).toString();
+        }
+        
+        function sendCode(phone) {
+            generatedCode = generateCode();
+            console.log(`SMS to ${phone}: Verification code is ${generatedCode}`);
+            alert(`🔐 Test kodi: ${generatedCode}\n(Real ilovada bu SMS orqali keladi)`);
+            return true;
+        }
+        
+        document.getElementById('sendCodeBtn').onclick = function() {
+            userPhone = document.getElementById('phoneNumber').value.trim();
+            
+            if (!userPhone || userPhone === "+998" || userPhone.length < 10) {
+                alert("Iltimos, to'g'ri telefon raqamini kiriting");
+                return;
+            }
+            
+            localStorage.setItem('dad_phone', userPhone);
+            sendCode(userPhone);
+            
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('step2').style.display = 'block';
+        };
+        
+        document.getElementById('verifyBtn').onclick = function() {
+            const enteredCode = document.getElementById('verificationCode').value;
+            
+            if (enteredCode === generatedCode) {
+                localStorage.setItem('dad_logged_in', 'true');
+                localStorage.setItem('dad_login_time', new Date().toISOString());
+                alert("✨ Xush kelibsiz, Xayrulloxon! Sog'lig'ingiz kuzatuv ostida.");
+                window.location.href = 'dashboard.html';
+            } else {
+                alert("❌ Noto'g'ri kod. Iltimos, qaytadan urinib ko'ring.");
+            }
+        };
+        
+        document.getElementById('resendLink').onclick = function(e) {
+            e.preventDefault();
+            sendCode(userPhone);
+            alert("Yangi kod yuborildi!");
+        };
+        
+        if (localStorage.getItem('dad_logged_in') === 'true') {
+            const loginTime = new Date(localStorage.getItem('dad_login_time'));
+            const hoursSinceLogin = (new Date() - loginTime) / (1000 * 60 * 60);
+            if (hoursSinceLogin < 24) {
+                window.location.href = 'dashboard.html';
+            }
+        }
+    </script>
+</body>
+</html>

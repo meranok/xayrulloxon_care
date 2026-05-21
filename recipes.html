@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Xayrulloxon Care | Sog'lom taomlar</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .category-tab {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+        
+        .category-tab button {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            color: var(--gray);
+            transition: all 0.2s;
+            white-space: nowrap;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .category-tab button.active {
+            background: var(--feruza);
+            color: white;
+        }
+        
+        .meal-time-badge {
+            display: inline-block;
+            background: var(--feruza-soft);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            margin-bottom: 8px;
+        }
+        
+        .water-tracker {
+            background: linear-gradient(135deg, #e8f4f8, white);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="glass-card" style="padding: 20px; margin-bottom: 20px;">
+            <div class="greeting">🍽️ SOG'LOM OVQATLANISH</div>
+            <div class="name" style="font-size: 1.4rem;">Xayrulloxon uchun taomlar</div>
+            <div style="font-size: 0.8rem; color: var(--gray); margin-top: 8px;">Qon shakarini nazorat qilish uchun maxsus</div>
+        </div>
+        
+        <div class="category-tab">
+            <button class="active" data-cat="all">🍽️ Hammasi</button>
+            <button data-cat="breakfast">🌅 Nonushta</button>
+            <button data-cat="lunch">🍲 Tushlik</button>
+            <button data-cat="dinner">🌙 Kechki ovqat</button>
+            <button data-cat="snack">🍎 Gazak</button>
+        </div>
+        
+        <div id="recipesContainer"></div>
+        
+        <div class="card" style="background: linear-gradient(135deg, #fff5f5, white);">
+            <div class="section-title">🚫 Qattiq taqiqlanadi</div>
+            <div id="forbiddenList"></div>
+        </div>
+        
+        <div class="card water-tracker">
+            <div class="section-title">💧 Suv ichish jadvali</div>
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                <div style="text-align: center; flex: 1;">
+                    <div style="font-size: 1.5rem;">🌅</div>
+                    <div style="font-weight: 600;">Ertalab</div>
+                    <div style="font-size: 0.8rem;">2 stakan</div>
+                </div>
+                <div style="text-align: center; flex: 1;">
+                    <div style="font-size: 1.5rem;">🍽️</div>
+                    <div style="font-weight: 600;">Tushlik</div>
+                    <div style="font-size: 0.8rem;">2 stakan</div>
+                </div>
+                <div style="text-align: center; flex: 1;">
+                    <div style="font-size: 1.5rem;">🌙</div>
+                    <div style="font-weight: 600;">Kechqurun</div>
+                    <div style="font-size: 0.8rem;">2 stakan</div>
+                </div>
+            </div>
+            <div class="progress-bar" style="margin-top: 16px;">
+                <div class="progress-fill" id="waterProgress" style="width: 0%;"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 8px;">
+                <span id="waterCount">0</span>
+                <span>/ 6 stakan</span>
+            </div>
+            <button class="btn btn-primary" id="waterBtn" style="margin-top: 12px;">💧 Bir stakan suv ichdim</button>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+    <script>
+        const recipes = [
+            { name: "🥣 Grechka + tovuq ko'kragi", desc: "Past glisemik indeks, tolaga boy. Qon shakarini keskin oshirmaydi.", time: "25 daqiqa", meal: "lunch", difficulty: "Oson", image: "🥣" },
+            { name: "🥗 Sabzavotli salat", desc: "Pomidor, bodring, bolgar qalampiri, ko'katlar. Limon sharbati bilan.", time: "10 daqiqa", meal: "all", difficulty: "Juda oson", image: "🥗" },
+            { name: "🐟 Bug'langan baliq", desc: "Omega-3 yurak uchun foydali. Limon va ko'katlar bilan.", time: "30 daqiqa", meal: "lunch", difficulty: "Oson", image: "🐟" },
+            { name: "🍲 Sabzavotli sho'rva", desc: "Kartoshkasiz, faqat sabzi, piyoz, qovoq, ko'katlar.", time: "40 daqiqa", meal: "lunch", difficulty: "O'rtacha", image: "🍲" },
+            { name: "🥚 Tuxumli omlet", desc: "2 tuxum, ozgina sut, pomidor, ko'katlar. Nonushtaga eng yaxshi.", time: "15 daqiqa", meal: "breakfast", difficulty: "Juda oson", image: "🥚" },
+            { name: "🥑 Avokado bilan salat", desc: "Avokado, bodring, limon sharbati, zaytun moyi.", time: "10 daqiqa", meal: "all", difficulty: "Oson", image: "🥑" },
+            { name: "🥩 Qaynatilgan mol go'shti", desc: "Kuniga 100-150 gramm. Sabzavot bilan birga.", time: "60 daqiqa", meal: "lunch", difficulty: "O'rtacha", image: "🥩" },
+            { name: "🍚 Guruch o'rniga grechka", desc: "Qon shakarini keskin oshirmaydi. Yog'siz tayyorlanadi.", time: "20 daqiqa", meal: "all", difficulty: "Oson", image: "🍚" },
+            { name: "🥣 Suli bo'tqasi", desc: "Suvda, shakarsiz. Olma yoki doljin bilan.", time: "15 daqiqa", meal: "breakfast", difficulty: "Juda oson", image: "🥣" },
+            { name: "🍎 Olma va yong'oq", desc: "Gazak sifatida. 1 ta olma + 4-5 dona yong'oq.", time: "5 daqiqa", meal: "snack", difficulty: "Juda oson", image: "🍎" },
+            { name: "🥛 Qatiq + yong'oq", desc: "Shakarsiz qatiq. Yong'oq yoki bodom bilan.", time: "5 daqiqa", meal: "snack", difficulty: "Juda oson", image: "🥛" },
+            { name: "🥬 Qovurilgan sabzavotlar", desc: "Qovoq, baqlajon, bolgar qalampiri. Kam yog'da.", time: "20 daqiqa", meal: "dinner", difficulty: "Oson", image: "🥬" },
+            { name: "🍵 Ko'k choy", desc: "Shakarsiz. Antioksidantlarga boy.", time: "5 daqiqa", meal: "all", difficulty: "Juda oson", image: "🍵" },
+            { name: "🥜 Yong'oq va bodom", desc: "Kuniga 5-6 dona. Sog'lom yog'lar.", time: "2 daqiqa", meal: "snack", difficulty: "Juda oson", image: "🥜" }
+        ];
+        
+        const forbidden = [
+            "🍬 Shakar, asal, murabbo, shirinliklar, halvo",
+            "🥤 Gazlangan ichimliklar, kompot, sharbat, kola",
+            "🍚 Oq guruch (palov, osh) - juda kam miqdorda",
+            "🍞 Oq non, somsa, pirog, nonushta donlari",
+            "🍰 Tort, pishiriq, shokolad, desertlar",
+            "🍇 Uzum, xurmo, qovun, tarvuz, banan",
+            "🍟 Qovurilgan va yog'li taomlar, fast food",
+            "🍯 Asal va murabbo - qon shakarini juda oshiradi"
+        ];
+        
+        let waterCount = parseInt(localStorage.getItem('xayrulloxon_water_count') || '0');
+        const targetWater = 6;
+        
+        function updateWaterProgress() {
+            const percent = (waterCount / targetWater) * 100;
+            const progressFill = document.getElementById('waterProgress');
+            const waterCountSpan = document.getElementById('waterCount');
+            if (progressFill) progressFill.style.width = Math.min(percent, 100) + '%';
+            if (waterCountSpan) waterCountSpan.innerText = waterCount;
+            
+            // Update checklist if water goal reached
+            if (waterCount >= targetWater) {
+                const checklist = JSON.parse(localStorage.getItem('xayrulloxon_checklist') || '{}');
+                if (!checklist.water) {
+                    checklist.water = true;
+                    localStorage.setItem('xayrulloxon_checklist', JSON.stringify(checklist));
+                }
+            }
+        }
+        
+        document.getElementById('waterBtn').onclick = () => {
+            if (waterCount < targetWater) {
+                waterCount++;
+                localStorage.setItem('xayrulloxon_water_count', waterCount);
+                updateWaterProgress();
+                alert(`✅ ${waterCount}/${targetWater} stakan suv ichildi. Davom eting!`);
+                
+                if (waterCount >= targetWater) {
+                    alert("🎉 Tabriklaymiz! Bugungi suv me'yorini to'ldirdingiz!");
+                    // Reload to update checklist
+                    location.reload();
+                }
+            } else {
+                alert("🌟 Bugun suv me'yorini allaqachon to'ldirgansiz! Ertaga yana.");
+            }
+        };
+        
+        function renderRecipes(category = 'all') {
+            const container = document.getElementById('recipesContainer');
+            const filtered = category === 'all' ? recipes : recipes.filter(r => r.meal === category || r.meal === 'all');
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="card" style="text-align: center;">Bu toifada taomlar mavjud emas</div>';
+                return;
+            }
+            
+            container.innerHTML = filtered.map(recipe => `
+                <div class="recipe-card" style="margin-bottom: 16px;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                        <span style="font-size: 2rem;">${recipe.image}</span>
+                        <div style="flex: 1;">
+                            <div class="recipe-name">${recipe.name}</div>
+                            <div style="font-size: 0.7rem; color: var(--gray);">⏱️ ${recipe.time} • ${recipe.difficulty}</div>
+                        </div>
+                    </div>
+                    <div class="recipe-desc">${recipe.desc}</div>
+                    <div style="margin-top: 12px;">
+                        <span class="meal-time-badge">${recipe.meal === 'breakfast' ? '🌅 Nonushta' : recipe.meal === 'lunch' ? '🍲 Tushlik' : recipe.meal === 'dinner' ? '🌙 Kechki ovqat' : recipe.meal === 'snack' ? '🍎 Gazak' : '🍽️ Har vaqt'}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Category tabs
+        document.querySelectorAll('.category-tab button').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.category-tab button').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderRecipes(btn.dataset.cat);
+            };
+        });
+        
+        // Render forbidden list
+        document.getElementById('forbiddenList').innerHTML = forbidden.map(f => `
+            <div class="forbidden-card">
+                <div class="recipe-name">🚫 ${f}</div>
+            </div>
+        `).join('');
+        
+        renderRecipes('all');
+        updateWaterProgress();
+        
+        // Navigation
+        function setupNavigation() {
+            const navBar = document.createElement('div');
+            navBar.className = 'nav-bar';
+            navBar.innerHTML = `
+                <button class="nav-item" data-page="dashboard">
+                    <span class="nav-icon">🏠</span>
+                    <span>Bosh</span>
+                </button>
+                <button class="nav-item active" data-page="recipes">
+                    <span class="nav-icon">🍽️</span>
+                    <span>Taomlar</span>
+                </button>
+                <button class="nav-item" data-page="report">
+                    <span class="nav-icon">📊</span>
+                    <span>Hisobot</span>
+                </button>
+                <button class="nav-item" data-page="ai">
+                    <span class="nav-icon">🤖</span>
+                    <span>AI</span>
+                </button>
+                <button class="nav-item" data-page="daughter">
+                    <span class="nav-icon">👧🏻</span>
+                    <span>Ra'no</span>
+                </button>
+            `;
+            document.body.appendChild(navBar);
+            
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const page = btn.dataset.page;
+                    if (page === 'dashboard') window.location.href = 'dashboard.html';
+                    else if (page === 'report') window.location.href = 'report.html';
+                    else if (page === 'ai') window.location.href = 'ai-assistant.html';
+                    else if (page === 'daughter') window.location.href = 'daughter.html';
+                });
+            });
+        }
+        
+        setupNavigation();
+    </script>
+</body>
+</html>
